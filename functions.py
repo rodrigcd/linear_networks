@@ -166,16 +166,51 @@ def training_summary_plot(results, options):
     ax[plot_index].legend(frameon=False)
 
     plot_index = 4
-    ax[plot_index].plot(np.linalg.norm(results.num_W1_gradients, axis=1)[:, 0], label='Num dW1 norm', linestyle='dashed')
-    ax[plot_index].plot(np.linalg.norm(results.eq_W1_gradients, axis=1)[:, 0], label='Eq dW1 norm')
+    num_W1_g_norm = np.linalg.norm(results.num_W1_gradients, axis=1)/np.sqrt(results.num_W1_gradients.shape[1])
+    eq_W1_g_norm = np.linalg.norm(results.eq_W1_gradients, axis=1)/np.sqrt(results.eq_W1_gradients.shape[1])
+    num_W2_g_norm = np.linalg.norm(results.num_W2_gradients, axis=1)/np.sqrt(results.num_W2_gradients.shape[1])
+    eq_W2_g_norm = np.linalg.norm(results.eq_W2_gradients, axis=1)/np.sqrt(results.eq_W2_gradients.shape[1])
+    ax[plot_index].plot(num_W1_g_norm[:, 0], label='Num dW1 norm', linestyle='dashed')
+    ax[plot_index].plot(eq_W1_g_norm[:, 0], label='Eq dW1 norm')
     ax[plot_index].set_xlabel('Iteration')
     ax[plot_index].set_ylabel('Gradient Norm W1')
 
     plot_index = 5
-    ax[plot_index].plot(np.linalg.norm(results.num_W2_gradients, axis=1)[:, 0], label='Num dW2 norm', linestyle='dashed')
-    ax[plot_index].plot(np.linalg.norm(results.eq_W2_gradients, axis=1)[:, 0], label='Eq dW2 norm')
+    ax[plot_index].plot(num_W2_g_norm[:, 0], label='Num dW2 norm', linestyle='dashed')
+    ax[plot_index].plot(eq_W2_g_norm[:, 0], label='Eq dW2 norm')
     ax[plot_index].set_xlabel('Iteration')
     ax[plot_index].set_ylabel('Gradient Norm W2')
+
+    plt.tight_layout()
+    plt.show()
+
+
+def neural_activity_evolution(results, options):
+    f, ax = plt.subplots(1, 2, figsize=(12, 4))
+    ax = ax.flatten()
+    time_points = np.arange(options.num_iterations)
+    all_activity_W1 = []
+    all_activity_W2 = []
+    for t in time_points:
+        W1_eq = results.W1_eq_list[t]
+        #hidden_activity = W1_eq @ options.input_cov
+        all_activity_W1.append(W1_eq.flatten())
+        W2_eq = results.W2_eq_list[t]
+        all_activity_W2.append(W2_eq.flatten())
+    all_activity_W1 = np.stack(all_activity_W1).T
+    all_activity_W2 = np.stack(all_activity_W2).T
+
+    im = ax[0].imshow(all_activity_W1, aspect='auto', cmap='viridis', interpolation='none')
+    # Add a colorbar
+    plt.colorbar(im, ax=ax[0])
+    ax[0].set_xlabel('Training Iteration')
+    ax[0].set_ylabel('W1 index')
+
+    im = ax[1].imshow(all_activity_W2, aspect='auto', cmap='viridis', interpolation='none')
+    # Add a colorbar
+    plt.colorbar(im, ax=ax[1])
+    ax[1].set_xlabel('Training Iteration')
+    ax[1].set_ylabel('W2 index')
 
     plt.tight_layout()
     plt.show()
