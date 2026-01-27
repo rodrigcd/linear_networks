@@ -1,6 +1,3 @@
-# linear_networks
-Basic linera network training
-
 # Why do small initial weights give rich learning, and large initial weights give lazy learning?
 
 Let us start with the **lazy learning** regime. When the network is initialized with large weights (e.g., large relative to the output scale required by the task), activity can already propagate from inputs to outputs; in other words, some effective pathways are already in place at initialization. In a linear network, the output is simply a product of weights across layers (e.g., first- and second-layer weights). If this product is sufficiently large from the start, only small parameter adjustments are required to reach the solution. As a result, the weights do not change substantially during training.
